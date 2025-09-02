@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cybersecurity Demo: Password & MFA</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 480px;
+    margin: 2rem auto;
+    padding: 1rem;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+  }
+  input, button {
+    padding: 0.5rem;
+    margin: 0.5rem 0;
+    width: 100%;
+    font-size: 1rem;
+  }
+  .message {
+    margin-top: 0.5rem;
+    font-weight: bold;
+  }
+  .error {
+    color: red;
+  }
+  .success {
+    color: green;
+  }
+</style>
+</head>
+<body>
+
+<h2>Password Strength Checker</h2>
+<input type="password" id="password" placeholder="Enter your password" />
+<button onclick="checkPassword()">Check Password Strength</button>
+<div id="passwordMessage" class="message"></div>
+
+<hr />
+
+<h2>MFA Code Simulation</h2>
+<button onclick="sendMfaCode()">Send MFA Code</button>
+<div id="mfaCodeSent" class="message"></div>
+
+<input type="text" id="mfaInput" placeholder="Enter MFA code" disabled />
+<button onclick="verifyMfaCode()" disabled id="verifyBtn">Verify MFA Code</button>
+<div id="mfaMessage" class="message"></div>
+
+<script>
+  let generatedCode = null;
+
+  function checkPassword() {
+    const password = document.getElementById("password").value;
+    const messageEl = document.getElementById("passwordMessage");
+
+    const lengthValid = password.length >= 8;
+    const hasDigit = /\d/.test(password);
+    const hasUpper = /[A-Z]/.test(password);
+    const hasLower = /[a-z]/.test(password);
+    const hasSymbol = /[ @#$%^&+=]/.test(password);
+
+    let errors = [];
+    if (!lengthValid) errors.push("At least 8 characters");
+    if (!hasDigit) errors.push("At least one digit");
+    if (!hasUpper) errors.push("At least one uppercase letter");
+    if (!hasLower) errors.push("At least one lowercase letter");
+    if (!hasSymbol) errors.push("At least one special symbol (@, #, $, etc.)");
+
+    if (errors.length > 0) {
+      messageEl.innerHTML = "Weak password. Please include:<br>" + errors.join("<br>");
+      messageEl.className = "message error";
+    } else {
+      messageEl.textContent = "Strong password!";
+      messageEl.className = "message success";
+    }
+  }
+
+  function sendMfaCode() {
+    generatedCode = Math.floor(100000 + Math.random() * 900000);
+    const mfaCodeSentEl = document.getElementById("mfaCodeSent");
+    mfaCodeSentEl.textContent = `MFA code sent: ${generatedCode} (for demo purposes)`;
+
+    // Enable input and verify button
+    document.getElementById("mfaInput").disabled = false;
+    document.getElementById("verifyBtn").disabled = false;
+    document.getElementById("mfaMessage").textContent = "";
+    document.getElementById("mfaInput").value = "";
+  }
+
+  function verifyMfaCode() {
+    const userCode = document.getElementById("mfaInput").value;
+    const mfaMessageEl = document.getElementById("mfaMessage");
+
+    if (userCode === generatedCode.toString()) {
+      mfaMessageEl.textContent = "MFA verification successful! Access granted.";
+      mfaMessageEl.className = "message success";
+    } else {
+      mfaMessageEl.textContent = "Incorrect MFA code. Access denied.";
+      mfaMessageEl.className = "message error";
+    }
+  }
+</script>
+
+</body>
+</html>
+
